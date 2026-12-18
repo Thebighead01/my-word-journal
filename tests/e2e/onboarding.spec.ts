@@ -32,7 +32,7 @@ test("a new person signs in, finishes onboarding and lands on today", async ({ p
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Ada.");
 
   // Settings keep what onboarding saved
-  await page.getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("link", { name: "Settings" }).first().click();
   await expect(page.getByLabel("Your name")).toHaveValue("Ada");
   await expect(page.getByRole("radio", { name: /New International Version/ })).toBeChecked();
   await expect(page.getByRole("switch", { name: "Daily reminder to write" })).toHaveAttribute("aria-checked", "true");

@@ -127,14 +127,33 @@ do $$ begin
   assert (select value from public.app_limits where key = 'transcription_seconds_per_day') = 1200, 'admin could not change a limit';
 end $$;
 
+-- 9b. The bin: entries deleted over 30 days ago are purged; recent ones stay
+insert into public.entries (id, user_id, body_text, deleted_at) values
+  ('bbbbbbbb-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222', 'old', now() - interval '31 days'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', '22222222-2222-2222-2222-222222222222', 'recent', now() - interval '2 days');
+select public.purge_expired_bin();
+do $$ begin
+  assert (select count(*) from public.entries where id = 'bbbbbbbb-0000-0000-0000-000000000001') = 0, 'expired bin entry not purged';
+  assert (select count(*) from public.entries where id = 'bbbbbbbb-0000-0000-0000-000000000002') = 1, 'recent bin entry purged';
+end $$;
+select pg_temp.act_as('22222222-2222-2222-2222-222222222222');
+do $$ begin
+  begin
+    perform public.purge_expired_bin();
+    raise exception 'user could run the purge';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
 -- 10. Deleting an account removes everything
 select pg_temp.act_as('11111111-1111-1111-1111-111111111111');
 select public.delete_my_account();
 reset role;
 do $$ begin
   assert (select count(*) from auth.users where id = '11111111-1111-1111-1111-111111111111') = 0, 'auth user remains';
-  assert (select count(*) from public.entries) = 0, 'entries remain';
-  assert (select count(*) from public.entry_versions) = 0, 'versions remain';
+  assert (select count(*) from public.entries where user_id = '11111111-1111-1111-1111-111111111111') = 0, 'entries remain';
+  assert (select count(*) from public.entry_versions where user_id = '11111111-1111-1111-1111-111111111111') = 0, 'versions remain';
   assert (select count(*) from public.profiles where id = '11111111-1111-1111-1111-111111111111') = 0, 'profile remains';
 end $$;
 

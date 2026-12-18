@@ -1,9 +1,8 @@
 "use client";
 import * as React from "react";
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { useGuard } from "@/components/account-provider";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { JournalShell } from "@/components/journal/journal-shell";
 import { NameField, RemindersFields, TimezoneField, TranslationField } from "@/components/account/preferences-fields";
 import { cn } from "@/lib/utils";
 import {
@@ -43,7 +42,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-export default function SettingsPage() {
+function SettingsScreen() {
   const { state, allowed, refresh } = useGuard("journal");
   const [reminders, setReminders] = React.useState<ReminderSettings | null>(null);
   const session = state.status === "ready" ? state.session : null;
@@ -106,13 +105,8 @@ function SettingsForm({
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-5 pb-16 sm:px-8">
-      <header className="flex h-16 items-center">
-        <Link href="/today/" className={buttonVariants({ variant: "quiet", size: "icon", className: "-ml-3" })} aria-label="Back to today">
-          <ArrowLeft />
-        </Link>
-      </header>
-      <h1 className="pb-8 pt-2 font-serif text-headline font-semibold text-ink">Settings</h1>
+    <main className="w-full max-w-2xl px-5 pb-16 sm:px-8">
+      <h1 className="pb-8 pt-4 lg:pt-12 font-serif text-headline font-semibold text-ink">Settings</h1>
 
       <form onSubmit={save} onChange={() => setStatus("idle")}>
         <Section title="You">
@@ -128,7 +122,7 @@ function SettingsForm({
           <RemindersFields value={reminders} onChange={(v) => { setReminders(v); setStatus("idle"); }} />
         </Section>
 
-        <div className="sticky bottom-0 -mx-5 flex items-center gap-4 border-t border-rule bg-paper px-5 py-4 safe-bottom sm:-mx-8 sm:px-8">
+        <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] -mx-5 flex items-center gap-4 border-t border-rule bg-paper px-5 py-4 sm:-mx-8 sm:px-8 lg:bottom-0">
           <Button type="submit" disabled={status === "saving"}>
             {status === "saving" ? "Saving…" : "Save changes"}
           </Button>
@@ -173,5 +167,13 @@ function SettingsForm({
         </Button>
       </Section>
     </main>
+  );
+}
+
+export default function SettingsPage() {
+  return (
+    <JournalShell>
+      <SettingsScreen />
+    </JournalShell>
   );
 }

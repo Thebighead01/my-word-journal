@@ -23,6 +23,7 @@ const pairs = [
   ["hibiscus", "paper-raised", 4.5], ["danger", "paper", 4.5],
   ["on-marigold", "marigold", 4.5], ["ink", "marigold-soft", 4.5],
   ["on-cover", "cover", 4.5], ["on-cover-2", "cover", 4.5],
+  ...["prophecy","word","scripture","dream","vision","prayer","meditation","testimony","other"].flatMap((t) => [["type-" + t, "paper", 4.5], ["type-" + t, "paper-raised", 4.5]]),
   ["rule-strong", "paper-raised", 3.0], ["emerald", "paper-raised", 3.0],
 ];
 let failed = 0;

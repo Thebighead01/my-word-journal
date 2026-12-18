@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AccountProvider } from "@/components/account-provider";
 import { PreviewBanner } from "@/components/preview-banner";
+import { RegisterServiceWorker } from "@/components/register-sw";
+import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
   title: "My Word Journal",
@@ -34,7 +36,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <PreviewBanner />
-        <AccountProvider>{children}</AccountProvider>
+        <AccountProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </AccountProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );
